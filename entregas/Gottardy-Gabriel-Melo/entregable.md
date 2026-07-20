@@ -27,17 +27,15 @@
 ```markdown
 ---
 name: verify-gitignore
-description: Verify or initialize a professional .gitignore file in the repository root containing vital security, environment, and AI agent exclusions (such as .env, .agent/*, .skill/*, and uv.lock) before starting any exploration or modification task.
+description: Verify or initialize a professional .gitignore file in the repository root containing vital security, environment, and AI agent exclusions (such as .env, .agent/*, and .skill/*) before starting any exploration or modification task.
 ---
 
 # Verify Gitignore
 
 This skill ensures that every project has a professional, secure `.gitignore` file to prevent accidental commits of API keys, credentials, local virtual environments, and agent-specific files.
 
-## When to Use This Skill
-
-- Run this skill automatically upon initial contact with a repository (first exploration/explore mode).
-- Run this skill before making any modifications, running commands, or staging files to ensure no sensitive files are accidentally tracked by Git.
+**When to Use This Skill:**
+"This skill is designed for manual invocation by the developer when starting a new environment or after cloning a repository, ensuring that the `.gitignore` file is correct from the very beginning."
 
 ## Step-by-Step Procedure
 
@@ -51,6 +49,7 @@ Ensure the `.gitignore` contains the following sections and specific exclusions:
 - `.agent/*`
 - `.skill/*`
 - `.claude/*`
+- `!.claude/skills/verify-gitignore/SKILL.md`
 - `.gemini/*`
 - `openspec/`
 
@@ -69,7 +68,7 @@ Ensure the `.gitignore` contains the following sections and specific exclusions:
 - `*.py[cod]`
 - `.venv/`
 - `venv/`
-- `uv.lock`
+# uv.lock removed: it must be versioned
 - `.uv/`
 
 #### IDE & OS Metadata
@@ -78,8 +77,12 @@ Ensure the `.gitignore` contains the following sections and specific exclusions:
 - `.DS_Store`
 - `Thumbs.db`
 
-### 3. Automatically Append Missing Rules
-If any of the essential directories or files mentioned above are missing from `.gitignore`, append them under a clear section (e.g., `# AI Agents & Security Exclusions`).
+### 3. Verification and Idempotent Append
+Instead of only checking the file's existence, we perform a real behavior verification:
+
+1. **Git Verification:** Run `git check-ignore -v <file>` to confirm that the rule is active.
+2. **Listing:** Run `git ls-files` to ensure that no sensitive files are tracked.
+3. **Safe Append:** If the rule is missing, the script appends the line to the end of the file using a conditional command to ensure idempotency (preventing duplicate lines).
 ```
 
 ---
@@ -91,7 +94,7 @@ If any of the essential directories or files mentioned above are missing from `.
 *Decisiones de diseño tomadas:*
 - **Priorizar existencia y seguridad:** Lo primero fue validar que el archivo físicamente exista y bloquear que se revelen las `API_KEY` o credenciales sensibles de acceso a APIs u otra información confidencial.
 - **Estructuración por categorías:** Se decidió categorizar las exclusiones para que sea legible y modular (AI Agents, Secrets, Python/uv, IDE/OS).
-- **Inclusión explícita de `uv.lock`:** Se decidió ignorar archivos como `uv.lock` para mantener la demo limpia y local.
+- **Gestión de dependencias (exclusión de `uv.lock` revertida):** Tras la retroalimentación, se decidió permitir el versionado de `uv.lock` para asegurar la reproducibilidad del entorno de desarrollo.
 
 *Qué me resultó fácil:*
 - Identificar los archivos y directorios estándar que se utilizan en proyectos de Python (como `__pycache__`, `.venv`, `.env`, etc.).
